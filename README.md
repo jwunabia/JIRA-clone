@@ -1,2 +1,3 @@
-# JIRA-clone
-Jira Clone App
+# JIRA Clone
+
+Repository scaffold for a Jira clone application.
