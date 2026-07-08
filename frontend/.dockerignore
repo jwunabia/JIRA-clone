@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+.env.local
+playwright-report/
+test-results/
+tests/
+.git/
+*.md

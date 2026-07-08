@@ -1,0 +1,44 @@
+# ============================================================
+# APPLICATION
+# ============================================================
+spring.application.name=jira-clone-backend
+server.port=8080
+
+# ============================================================
+# DATABASE — PostgreSQL
+# Create a database named "jiraclone" before running.
+#   psql -U postgres -c "CREATE DATABASE jiraclone;"
+# ============================================================
+spring.datasource.url=jdbc:postgresql://localhost:5432/jiraclone
+spring.datasource.username=postgres
+spring.datasource.password=your_password_here
+spring.datasource.driver-class-name=org.postgresql.Driver
+
+# ============================================================
+# JPA / HIBERNATE
+# create-drop: drops and recreates schema on every restart (good for dev)
+# update: only adds missing columns (safer)
+# validate: never changes schema (use in production)
+# ============================================================
+spring.jpa.hibernate.ddl-auto=create-drop
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+
+# ============================================================
+# JWT
+# Change this secret to a long random string in production!
+# ============================================================
+app.jwt.secret=your-very-long-secret-key-change-this-in-production-min-256-bits
+app.jwt.expiration-ms=86400000
+
+# ============================================================
+# CORS — allow Next.js frontend
+# ============================================================
+app.cors.allowed-origins=http://localhost:3000
+
+# ============================================================
+# SEED DATA
+# Set to true to load sample data on startup
+# ============================================================
+app.seed.enabled=true

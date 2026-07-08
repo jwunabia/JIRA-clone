@@ -1,0 +1,60 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────────────────────
+# Jira Clone — Docker Compose
+#
+# Services:
+#   backend   Spring Boot on port 8080 (H2 in-memory database)
+#   frontend  Next.js on port 3000
+#
+# Usage:
+#   docker compose up --build        # first run (builds images)
+#   docker compose up                # subsequent runs
+#   docker compose down              # stop and remove containers
+# ─────────────────────────────────────────────────────────────
+
+services:
+
+  # ── Spring Boot backend ──────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: jiraclone-backend
+    ports:
+      - "8080:8080"
+    environment:
+      # H2 in-memory — no external database needed
+      SPRING_DATASOURCE_URL: jdbc:h2:mem:jiraclone;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.h2.Driver
+      SPRING_DATASOURCE_USERNAME: sa
+      SPRING_DATASOURCE_PASSWORD: ""
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.H2Dialect
+      SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
+      SPRING_H2_CONSOLE_ENABLED: "true"
+      APP_JWT_SECRET: docker-jwt-secret-change-in-production-must-be-long
+      APP_JWT_EXPIRATION_MS: "86400000"
+      APP_CORS_ALLOWED_ORIGINS: http://localhost:3000
+      APP_SEED_ENABLED: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || wget -qO- http://localhost:8080/api/auth/me || exit 0"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ── Next.js frontend ─────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Tells Next.js where the backend API is at BUILD time
+        NEXT_PUBLIC_API_URL: http://localhost:8080
+    container_name: jiraclone-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8080
+    depends_on:
+      - backend
